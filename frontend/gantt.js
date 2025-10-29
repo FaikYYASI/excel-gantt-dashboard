@@ -109,12 +109,34 @@ function render(tasksRaw){
   injectMonth(totalDays);
 
   const listEl=document.getElementById('taskList'); listEl.innerHTML='';
-  tasks.forEach(t=>{ const item=document.createElement('div'); item.className='task-item'; const metaOwner=t.owner?` • ${t.owner}`:''; const metaPri=t.priority?` • ${t.priority}`:''; const metaStat=t.status?` • ${t.status}`:''; item.innerHTML=`<div class="task-name">${escapeHtml(t.task)}</div><div class="task-meta">${formatYMD(t.start)} → ${formatYMD(t.end)}${escapeHtml(metaOwner)}${escapeHtml(metaPri)}${escapeHtml(metaStat)}</div>`; listEl.appendChild(item); });
+  tasks.forEach((t, idx)=>{ const item=document.createElement('div'); item.className='task-item'; item.dataset.row=idx; item.dataset.key=t.task.toLowerCase(); const metaOwner=t.owner?` • ${t.owner}`:''; const metaPri=t.priority?` • ${t.priority}`:''; const metaStat=t.status?` • ${t.status}`:''; item.innerHTML=`<div class="task-name">${escapeHtml(t.task)}</div><div class="task-meta">${formatYMD(t.start)} → ${formatYMD(t.end)}${escapeHtml(metaOwner)}${escapeHtml(metaPri)}${escapeHtml(metaStat)}</div>`; listEl.appendChild(item); });
 
   const bodyEl=document.getElementById('timelineBody'); bodyEl.innerHTML=''; bodyEl.style.gridTemplateColumns=`repeat(${totalDays}, ${dayWidth}px)`; bodyEl.style.gridTemplateRows=`repeat(${tasks.length}, 48px)`;
   for(let r=0;r<tasks.length;r++){ for(let c=0;c<totalDays;c++){ const cell=document.createElement('div'); cell.className='timeline-cell'; const dayDate = addDays(minStart,c); if(dayDate.getDay()===0 || dayDate.getDay()===6) cell.classList.add('weekend'); cell.style.gridRow=(r+1); cell.style.gridColumn=(c+1); bodyEl.appendChild(cell); }}
 
-  tasks.forEach((t,rowIdx)=>{ const startOffset=daysBetween(minStart,t.start); const durDays=Math.max(daysBetween(t.start,t.end),1); const bar=document.createElement('div'); bar.className='timeline-bar'; const color=pickBarColor(t.status,t.priority); bar.style.background=color; const pxLeft=startOffset*dayWidth; const pxWidth=durDays*dayWidth; const pxTop=rowIdx*48; bar.style.left=pxLeft+'px'; bar.style.width=pxWidth+'px'; bar.style.top=pxTop+'px'; bar.title=`${t.task}\n${formatYMD(t.start)} → ${formatYMD(t.end)}`; bar.textContent=t.task; bodyEl.appendChild(bar); });
+  const allTaskItems = Array.from(document.querySelectorAll('.task-item'));
+  tasks.forEach((t,rowIdx)=>{ const startOffset=daysBetween(minStart,t.start); const durDays=Math.max(daysBetween(t.start,t.end),1); const bar=document.createElement('div'); bar.className='timeline-bar'; const color=pickBarColor(t.status,t.priority); bar.style.background=color; const pxLeft=startOffset*dayWidth; const pxWidth=durDays*dayWidth; const pxTop=rowIdx*48; bar.style.left=pxLeft+'px'; bar.style.width=pxWidth+'px'; bar.style.top=pxTop+'px'; bar.title=`${t.task}\n${formatYMD(t.start)} → ${formatYMD(t.end)}`; bar.textContent=t.task; bar.dataset.row=rowIdx; bar.dataset.key=t.task.toLowerCase();
+    // Hover interactions
+    bar.addEventListener('mouseenter', ()=> highlightRow(rowIdx));
+    bar.addEventListener('mouseleave', clearHighlight);
+    bodyEl.appendChild(bar); });
+
+  // Add hover listeners to task list items
+  allTaskItems.forEach(item=>{
+    item.addEventListener('mouseenter', ()=> highlightRow(Number(item.dataset.row)));
+    item.addEventListener('mouseleave', clearHighlight);
+  });
+
+  function highlightRow(row){
+    const bars = Array.from(document.querySelectorAll('.timeline-bar'));
+    bars.forEach(b=>{ if(Number(b.dataset.row)===row){ b.classList.add('hovering'); b.classList.remove('dimmed'); } else { b.classList.add('dimmed'); b.classList.remove('hovering'); }});
+    allTaskItems.forEach(i=>{ if(Number(i.dataset.row)===row){ i.classList.add('hover-match'); i.classList.remove('dimmed'); } else { i.classList.remove('hover-match'); i.classList.add('dimmed'); }});
+  }
+  function clearHighlight(){
+    const bars = Array.from(document.querySelectorAll('.timeline-bar'));
+    bars.forEach(b=> b.classList.remove('hovering','dimmed'));
+    allTaskItems.forEach(i=> i.classList.remove('hover-match','dimmed'));
+  }
 
   // Today line rendering
   const today=new Date(); today.setHours(0,0,0,0);
