@@ -1,0 +1,14 @@
+# Node
+node_modules/
+
+# Env secrets
+backend/.env
+backend/uploads/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS cruft
+.DS_Store
+Thumbs.db

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Local Gantt Dashboard</title>
+  <link rel="stylesheet" href="gantt.css"/>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>
+  <span class="accent">Local Gantt Dashboard</span>
+  <span style="color:var(--text-dim); font-size:.8rem; font-weight:400;">Source: Last uploaded Excel sheet (Gantt_Input)</span>
+      </h1>
+  <p>Upload a workbook (.xlsx) with sheet <code>Gantt_Input</code>. Re-upload anytime to refresh tasks.</p>
+      <div id="status"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:.5rem;align-items:flex-end;"> 
+      <form id="uploadForm" style="display:flex;flex-direction:column;gap:.5rem;align-items:flex-end;">
+        <input type="file" id="fileInput" name="file" accept=".xlsx" style="font-size:.7rem;color:var(--text-dim);" />
+        <button type="submit" class="refresh-btn">Upload Workbook</button>
+      </form>
+      <button id="refreshBtn" class="refresh-btn" style="background:#38bdf8;color:#0f172a;border-color:#38bdf8;">Refresh View</button>
+    </div>
+  </header>
+
+  <section class="gantt-toolbar">
+    <div class="zoom-controls">
+      <button type="button" id="zoomOut" class="zoom-btn" title="Zoom Out">-</button>
+      <span id="zoomLevelLabel" class="zoom-label">Day Width: 48px</span>
+      <button type="button" id="zoomIn" class="zoom-btn" title="Zoom In">+</button>
+      <button type="button" id="zoomFit" class="zoom-btn" title="Fit">Fit</button>
+    </div>
+  </section>
+
+  <section class="gantt-wrapper">
+    <aside class="task-col">
+      <div class="task-col-header">Tasks</div>
+      <div id="taskList"></div>
+    </aside>
+    <div class="timeline-col">
+      <div id="timelineHeader" class="timeline-header"></div>
+      <div id="timelineBody" class="timeline-body"></div>
+    </div>
+  </section>
+
+  <section class="legend">
+    <div style="display:flex;align-items:center;gap:.5rem;">
+      <div class="swatch" style="background: var(--bar-ontrack);"></div>
+      <div>On Track / P0</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.5rem;">
+      <div class="swatch" style="background: var(--bar-atrisk);"></div>
+      <div>At Risk / P1</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.5rem;">
+      <div class="swatch" style="background: var(--bar-blocked);"></div>
+      <div>Blocked</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.5rem;">
+      <div class="swatch" style="background: var(--bar-default);"></div>
+      <div>Default / P2</div>
+    </div>
+  </section>
+
+  <footer>Internal use only. Data comes from the last uploaded workbook (not persisted elsewhere).</footer>
+  <script src="gantt.js"></script>
+  <script src="upload.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "gantt-dashboard-backend",
+  "version": "0.2.0",
+  "description": "Local upload Gantt dashboard (no external Graph calls)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "dependencies": {
+  "dotenv": "^16.4.5",
+  "express": "^4.19.2",
+  "multer": "^1.4.5-lts.1",
+  "xlsx": "^0.18.5"
+  }
+}
